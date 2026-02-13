@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Dubbin Day of Love</title>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(180deg, #fff0f5, #ffe4e1);
+  text-align: center;
+  overflow-x: hidden;
+}
+
+h1 { margin-top: 20px; }
+section { padding: 40px 20px; }
+
+button {
+  padding: 12px 20px;
+  border-radius: 12px;
+  border: none;
+  background: #ff4d6d;
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+
+button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 14px rgba(0,0,0,.2);
+}
+
+#reasonBox { margin-top: 20px; font-size: 20px; font-weight: bold; }
+
+#map {
+  height: 420px;
+  width: 95%;
+  margin: auto;
+  border-radius: 20px;
+}
+
+.polaroid-wall {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 16px;
+  padding: 20px;
+}
+
+.polaroid {
+  background: white;
+  padding: 10px;
+  border-radius: 10px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+  animation: fadeIn .8s ease;
+}
+
+.polaroid img { width: 100%; border-radius: 6px; }
+
+.coupon {
+  background: white;
+  padding: 15px;
+  margin: 10px auto;
+  max-width: 400px;
+  border-radius: 12px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+
+#passwordScreen {
+  position: fixed;
+  inset: 0;
+  background: #ffdde1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  z-index: 999;
+}
+
+input { padding: 10px; border-radius: 8px; border: none; margin: 10px; }
+
+.heart {
+  position: fixed;
+  font-size: 20px;
+  animation: floatUp 2s linear forwards;
+  pointer-events: none;
+}
+
+@keyframes floatUp {
+  0% { transform: translateY(0); opacity: 1; }
+  100% { transform: translateY(-150px); opacity: 0; }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(15px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+</style>
+</head>
+
+<body onclick="spawnHeart(event)">
+
+<div id="passwordScreen">
+  <h1>Enter Password ❤️</h1>
+  <input id="passwordInput" type="password" placeholder="Password" />
+  <button onclick="checkPassword()">Enter</button>
+</div>
+
+<h1>Dubbin Day of Love ❤️</h1>
+
+<section>
+  <h2>Reasons I Love You</h2>
+  <button onclick="showReason()">Show Me ❤️</button>
+  <div id="reasonBox"></div>
+</section>
+
+<section>
+  <h2>Love Map</h2>
+  <div id="map"></div>
+</section>
+
+<section>
+  <h2>Gift Box</h2>
+  <button onclick="toggleGift()">Open Gift 🎁</button>
+  <div id="giftContent" style="display:none; margin-top:20px;">
+    <p id="letter"></p>
+    <a href="https://music.apple.com/us/playlist/pl.u-vxy66AjCPXgG65" target="_blank">
+      <button>Open Our Playlist 🎵</button>
+    </a>
+  </div>
+</section>
+
+<section>
+  <h2>Coupons</h2>
+  <div class="coupon">One Movie Night (Your Pick)</div>
+  <div class="coupon">One Massage</div>
+  <div class="coupon">One Home Cooked Meal</div>
+  <div class="coupon">One Adventure Day</div>
+  <div class="coupon">One Lazy Cuddle Sunday</div>
+</section>
+
+<section>
+  <h2>Polaroid Memories</h2>
+  <div class="polaroid-wall">
+    <div class="polaroid"><img src="574004A0-E301-4D41-901D-EAAA42DA23BE.JPG"><p>A day at the Bloedel Reserve</p></div>
+    <div class="polaroid"><img src="IMG_2641.jpg"><p>The day I met your best friends</p></div>
+    <div class="polaroid"><img src="IMG_3156.jpg"><p>A week in Tahoe</p></div>
+    <div class="polaroid"><img src="IMG_5151.JPG"><p>Our time in New York</p></div>
+    <div class="polaroid"><img src="IMG_7081.jpg"><p>Home &lt;3</p></div>
+    <div class="polaroid"><img src="IMG_9029.jpg"><p>Our first kiss</p></div>
+  </div>
+</section>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<script>
+const reasons = [
+"You always make me laugh","We can be silly together","You are smart","You are interesting","You make me feel safe","You are my best friend","You make me feel heard and understood","You always know what to say to make me feel better","Your smile","Your eyes","You are strong","The love you have for your family","You are a great friend","You have goals and work hard","You turn my bad days into good ones","You're a great kisser"
+];
+
+function showReason(){
+  document.getElementById("reasonBox").innerText = reasons[Math.floor(Math.random()*reasons.length)];
+}
+
+function checkPassword(){
+  if(document.getElementById("passwordInput").value === "Chungus"){
+    document.getElementById("passwordScreen").style.display = "none";
+    confetti({ particleCount: 200, spread: 120 });
+  }
+}
+
+function spawnHeart(e){
+  if(document.getElementById("passwordScreen").style.display !== "none") return;
+  const heart = document.createElement("div");
+  heart.className = "heart";
+  heart.innerText = "💖";
+  heart.style.left = e.clientX + "px";
+  heart.style.top = e.clientY + "px";
+  document.body.appendChild(heart);
+  setTimeout(()=>heart.remove(),2000);
+}
+
+function toggleGift(){
+  const gift = document.getElementById("giftContent");
+  gift.style.display = gift.style.display === "none" ? "block" : "none";
+  typeLetter();
+}
+
+const letterText = `Dear dubbin,\nThank you for being my Valentine and the love of my life...\nLove,\nYour dubbin`;
+let letterIndex = 0;
+function typeLetter(){
+  const el = document.getElementById("letter");
+  if(letterIndex < letterText.length){
+    el.innerHTML += letterText.charAt(letterIndex);
+    letterIndex++;
+    setTimeout(typeLetter,20);
+  }
+}
+
+const map = L.map('map').setView([47.6,-122.3],4);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+
+const locations = [
+[47.6205,-122.3493,"Watson's Counter - 1st Date"],
+[47.614,-122.31,"Niku Niku - Japan Date"],
+[47.848,-122.273,"Dave & Buster's Lynnwood - First Kiss"],
+[19.4326,-99.1332,"Mexico City"],
+[45.5152,-122.6784,"Portland"],
+[48.1351,11.582,"Munich"],
+[47.3769,8.5417,"Zurich"],
+[38.0406,-84.5037,"Lexington"],
+[49.2827,-123.1207,"Vancouver"],
+[40.0456,-86.0086,"Noblesville"],
+[35.8235,-78.8256,"Morrisville"],
+[40.7128,-74.0060,"New York City"]
+];
+
+locations.forEach(loc=>L.marker([loc[0],loc[1]]).addTo(map).bindPopup(loc[2]));
+</script>
+
+</body>
+</html>
